@@ -6,12 +6,13 @@ jobs:
   lab1:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: GHC 9.6.7
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install GHC 9.6.7
         run: |
           GHCUP_INSTALL_BASE_PREFIX="$RUNNER_TEMP" ghcup install ghc 9.6.7 --isolate "$RUNNER_TEMP/ghc"
           echo "$RUNNER_TEMP/ghc/bin" >> "$GITHUB_PATH"
-      - name: HLint 3.8 и Fourmolu 0.19.0.1
+      - name: Install HLint and Fourmolu
         run: |
           mkdir -p "$HOME/hlint" "$HOME/bin"
           curl -fsSL https://github.com/ndmitchell/hlint/releases/download/v3.8/hlint-3.8-x86_64-linux.tar.gz | tar -xz -C "$HOME/hlint" --strip-components=1
@@ -19,5 +20,13 @@ jobs:
           chmod +x "$HOME/bin/fourmolu"
           echo "$HOME/hlint" >> "$GITHUB_PATH"
           echo "$HOME/bin" >> "$GITHUB_PATH"
-      - name: make check
-        run: make check
+      - name: Check Haskell formatting with Fourmolu
+        run: make fmt-check
+      - name: Lint Haskell code with HLint
+        run: make lint
+      - name: Build Haskell executable
+        run: make build
+      - name: Run Haskell tests for Euler problems 5 and 16
+        run: make test-haskell
+      - name: Run Python tests and verify Haskell output
+        run: make test-python
